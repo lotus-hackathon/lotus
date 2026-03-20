@@ -53,7 +53,7 @@ Hackathon repo. Multiple Claude Code agents run in parallel on feature branches.
 ### Execute
 - Implement one scoped task per pass.
 - Follow existing patterns in the repo.
-- Smoke test: `npm run dev` must still work after your change.
+- **Before committing, follow the pre-commit checklist in CLAUDE.md.** Build, run, test — then commit.
 
 ## Scope guardrails
 - No unrelated refactors or renaming.

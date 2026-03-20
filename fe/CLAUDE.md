@@ -57,7 +57,15 @@ This repo uses parallel Claude Code agents on feature branches. See `AGENTS.md` 
 - **Commit frequently.** Commit after every small, working increment — don't batch large changes.
 - Branch naming: `feat/<feature-name>`, e.g. `feat/foundation`, `feat/memory-input`, `feat/chat`.
 - Commit messages: short, imperative, describe what was added (e.g. "add shared types and lib stubs").
-- Never commit broken code. Verify `npm run dev` works before committing.
+- **NEVER commit without verifying first.** Follow the pre-commit checklist below.
+
+## Pre-commit Checklist (MANDATORY)
+Before every commit, run these steps in order. Do NOT skip any.
+
+1. **Build check** — `npx next build` must pass with no errors.
+2. **Dev server test** — `npm run dev`, open the affected page in browser, verify it renders correctly.
+3. **No regressions** — check that existing pages still work (nav, home, other features).
+4. Only after all 3 pass → stage and commit.
 
 ## Engineering Rules
 1. Mock first if an integration isn't ready. Label: `// MOCK: replace with real [service] call`.
