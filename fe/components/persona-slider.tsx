@@ -6,24 +6,21 @@ interface PersonaSliderProps {
   onChange: (age: number) => void;
 }
 
-export function PersonaSlider({
-  ages,
-  selectedAge,
-  onChange,
-}: PersonaSliderProps) {
+export function PersonaSlider({ ages, selectedAge, onChange }: PersonaSliderProps) {
   const selectedIndex = ages.indexOf(selectedAge);
   const currentIndex = selectedIndex >= 0 ? selectedIndex : 0;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <label className="text-sm font-medium text-foreground">
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent/70">
           Select a life stage
-        </label>
-        <span className="text-sm text-accent font-semibold">
+        </p>
+        <span className="rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-sm font-semibold text-accent">
           Age {selectedAge}
         </span>
       </div>
+
       <input
         type="range"
         min={0}
@@ -31,16 +28,17 @@ export function PersonaSlider({
         step={1}
         value={currentIndex}
         onChange={(e) => onChange(ages[parseInt(e.target.value)])}
-        className="w-full accent-accent"
+        className="accent-slider w-full"
       />
+
       <div className="flex justify-between">
         {ages.map((age, i) => (
           <button
             key={age}
             onClick={() => onChange(ages[i])}
-            className={`text-xs transition-colors ${
+            className={`rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
               age === selectedAge
-                ? "font-semibold text-accent"
+                ? "bg-accent/15 text-accent shadow-[0_0_8px_rgba(167,139,250,0.2)]"
                 : "text-muted hover:text-foreground"
             }`}
           >

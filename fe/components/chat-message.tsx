@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import type { Message } from "@/types";
 import { VoiceButton } from "@/components/voice-button";
 
@@ -11,12 +12,13 @@ interface ChatMessageProps {
   confidence?: "high" | "medium" | "inferred";
   basedOnMemories?: number[];
   reasoningNote?: string;
+  index?: number;
 }
 
 const confidenceConfig = {
-  high: { label: "Grounded", color: "text-emerald-400", bg: "bg-emerald-400/10", border: "border-emerald-400/20" },
-  medium: { label: "Partially grounded", color: "text-amber-400", bg: "bg-amber-400/10", border: "border-amber-400/20" },
-  inferred: { label: "Inferred", color: "text-blue-400", bg: "bg-blue-400/10", border: "border-blue-400/20" },
+  high: { label: "Grounded", dot: "bg-emerald-400", bg: "bg-emerald-400/10", border: "border-emerald-400/20", text: "text-emerald-400" },
+  medium: { label: "Partially grounded", dot: "bg-amber-400", bg: "bg-amber-400/10", border: "border-amber-400/20", text: "text-amber-400" },
+  inferred: { label: "Inferred", dot: "bg-blue-400", bg: "bg-blue-400/10", border: "border-blue-400/20", text: "text-blue-400" },
 };
 
 export function ChatMessage({
@@ -26,36 +28,45 @@ export function ChatMessage({
   confidence,
   basedOnMemories,
   reasoningNote,
+  index = 0,
 }: ChatMessageProps) {
   const isUser = message.role === "user";
   const [showMeta, setShowMeta] = useState(false);
-
   const conf = confidence ? confidenceConfig[confidence] : null;
 
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
-      <div className="max-w-[80%]">
+    <motion.div
+      initial={{ opacity: 0, y: 12, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{
+        duration: 0.35,
+        delay: index * 0.03,
+        ease: [0.25, 0.46, 0.45, 0.94] as const,
+      }}
+      className={`flex ${isUser ? "justify-end" : "justify-start"}`}
+    >
+      <div className={isUser ? "max-w-[78%]" : "max-w-[82%]"}>
         <div
-          className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+          className={`px-4 py-3 text-sm leading-relaxed ${
             isUser
-              ? "bg-accent text-background rounded-br-md"
-              : "bg-surface border border-border text-foreground/90 rounded-bl-md"
+              ? "chat-bubble-user"
+              : "chat-bubble-assistant"
           }`}
         >
           {message.content}
         </div>
 
         {!isUser && (
-          <div className="mt-1 flex items-center gap-2 flex-wrap">
+          <div className="mt-1.5 flex items-center gap-2 flex-wrap">
             <VoiceButton text={speechText ?? message.content} voiceId={voiceId} />
 
             {conf && (
               <button
                 type="button"
                 onClick={() => setShowMeta((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${conf.bg} ${conf.border} ${conf.color} hover:opacity-80`}
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-all hover:opacity-80 ${conf.bg} ${conf.border} ${conf.text}`}
               >
-                <span className={`inline-block h-1.5 w-1.5 rounded-full ${conf.color === "text-emerald-400" ? "bg-emerald-400" : conf.color === "text-amber-400" ? "bg-amber-400" : "bg-blue-400"}`} />
+                <span className={`inline-block h-1.5 w-1.5 rounded-full ${conf.dot}`} />
                 {conf.label}
               </button>
             )}
@@ -63,14 +74,20 @@ export function ChatMessage({
         )}
 
         {!isUser && showMeta && (confidence || reasoningNote || (basedOnMemories && basedOnMemories.length > 0)) && (
-          <div className="mt-1.5 rounded-lg border border-border/60 bg-surface/60 px-3 py-2 text-[11px] text-muted space-y-1">
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="mt-1.5 overflow-hidden rounded-xl border border-white/6 bg-white/[0.03] px-3 py-2 text-[11px] text-muted space-y-1"
+          >
             {reasoningNote && <p>{reasoningNote}</p>}
             {basedOnMemories && basedOnMemories.length > 0 && (
               <p>Memory ages: {basedOnMemories.join(", ")}</p>
             )}
-          </div>
+          </motion.div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

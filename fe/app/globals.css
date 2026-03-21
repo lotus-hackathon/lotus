@@ -211,6 +211,153 @@ body {
   background: linear-gradient(90deg, transparent, rgba(167,139,250,0.2) 30%, rgba(167,139,250,0.2) 70%, transparent);
 }
 
+/* ── Page-level glass containers ─────────────────────────────────────────── */
+
+.page-shell {
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .page-shell { padding-inline: 1.5rem; }
+}
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.page-header .subtitle {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: rgba(237, 237, 237, 0.55);
+}
+
+.page-header .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.7rem;
+  color: var(--accent);
+}
+
+.page-header .label-dot {
+  height: 0.375rem;
+  width: 0.375rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(167,139,250,0.65);
+}
+
+.glass-card {
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: linear-gradient(180deg, rgba(16,16,22,0.92), rgba(10,10,14,0.96));
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(167,139,250,0.15);
+  box-shadow: 0 6px 24px rgba(167,139,250,0.06), 0 4px 16px rgba(0,0,0,0.12);
+}
+
+.glass-input {
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-input::placeholder { color: var(--muted); }
+
+.glass-input:focus {
+  border-color: rgba(167,139,250,0.4);
+  box-shadow: 0 0 0 3px rgba(167,139,250,0.08);
+  outline: none;
+}
+
+/* ── Chat-specific ───────────────────────────────────────────────────────── */
+
+.chat-header {
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: linear-gradient(180deg, rgba(10,10,14,0.96), rgba(10,10,14,0.88));
+  backdrop-filter: blur(12px);
+}
+
+.chat-footer {
+  border-top: 1px solid rgba(255,255,255,0.06);
+  background: linear-gradient(0deg, rgba(10,10,14,0.96), rgba(10,10,14,0.88));
+  backdrop-filter: blur(12px);
+}
+
+.chat-bubble-user {
+  border-radius: 1.25rem 1.25rem 0.375rem 1.25rem;
+  background: var(--accent);
+  color: var(--background);
+}
+
+.chat-bubble-assistant {
+  border-radius: 1.25rem 1.25rem 1.25rem 0.375rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: linear-gradient(180deg, rgba(16,16,22,0.95), rgba(10,10,14,0.98));
+  color: rgba(237,237,237,0.9);
+}
+
+/* ── Custom range slider for persona ─────────────────────────────────────── */
+
+input[type="range"].accent-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.08);
+  outline: none;
+}
+
+input[type="range"].accent-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(167,139,250,0.4);
+  transition: box-shadow 0.2s ease;
+}
+
+input[type="range"].accent-slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 20px rgba(167,139,250,0.6);
+}
+
+input[type="range"].accent-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(167,139,250,0.4);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
