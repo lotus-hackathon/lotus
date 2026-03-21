@@ -24,7 +24,66 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, rgba(167, 139, 250, 0.16), transparent 28%),
+    linear-gradient(180deg, #050507 0%, #09090b 100%);
   color: var(--foreground);
+}
+
+::selection {
+  background: rgba(167, 139, 250, 0.28);
+  color: #ffffff;
+}
+
+.home-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at center, black 45%, transparent 95%);
+}
+
+.hero-orb {
+  position: absolute;
+  height: 24rem;
+  width: 24rem;
+  border-radius: 9999px;
+  background: rgba(167, 139, 250, 0.22);
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+.glass-panel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+}
+
+.float-card {
+  animation: floatCard 8s ease-in-out infinite;
+}
+
+.float-card-delay {
+  animation-delay: -4s;
+}
+
+@keyframes floatCard {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
 }
