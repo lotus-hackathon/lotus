@@ -11,7 +11,7 @@ Demoable end-to-end MVP. Speed over perfection. Every change must keep `npm run 
 - **Framework:** Next.js 15 (App Router), TypeScript, Tailwind CSS
 - **AI:** OpenAI GPT-4o (chat + persona generation)
 - **Voice:** ElevenLabs (TTS for persona responses)
-- **Database:** Supabase (Postgres + pgvector + auth)
+- **Data:** Local JSON file (`data/db.json`, gitignored; seeded from `data/seed-memories.ts` on first run)
 - **Package manager:** npm
 
 ## Project Structure
@@ -24,7 +24,7 @@ fe/
 ├── components/       # Shared UI components
 ├── lib/              # Utilities, API clients, constants
 │   ├── openai.ts
-│   ├── supabase.ts
+│   ├── store.ts
 │   └── elevenlabs.ts
 ├── types/            # Shared TypeScript types
 └── data/             # Local mock data (for demo fallback)
@@ -39,8 +39,9 @@ fe/
 | Persona generation (OpenAI) | Planned |
 | Chat with persona | Planned |
 | Time slider (age picker) | Planned |
-| Voice playback (ElevenLabs) | Planned |
-| Supabase integration | Planned |
+| Voice playback (ElevenLabs) | Done (TTS + voice picker / clone ID) |
+| JSON file store | Done |
+| OpenAI (persona + chat) | Done |
 
 ## Multi-agent Workflow
 This repo uses parallel Claude Code agents on feature branches. See `AGENTS.md` for branch ownership and file scoping rules.

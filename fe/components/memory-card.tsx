@@ -39,6 +39,14 @@ export function MemoryCard({ memory }: { memory: Memory }) {
         <p className="text-sm leading-relaxed text-foreground/80">
           {memory.content}
         </p>
+        {memory.hasVideo && (
+          <video
+            src={`/api/media/${memory.id}/video`}
+            controls
+            playsInline
+            className="mt-3 w-full max-w-md rounded-md border border-border bg-black/30"
+          />
+        )}
       </div>
     </div>
   );

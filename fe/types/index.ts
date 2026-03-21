@@ -6,6 +6,10 @@ export interface Memory {
   year: number;
   emotion?: string;
   createdAt: string;
+  /** Saved video diary clip at /api/media/{id}/video */
+  hasVideo?: boolean;
+  /** Parallel mic audio from the same session, for ElevenLabs training at /api/media/{id}/audio */
+  hasDiaryAudio?: boolean;
 }
 
 export interface Persona {
