@@ -11,7 +11,9 @@ type DbFile = {
 };
 
 function dbPath() {
-  return path.join(process.cwd(), "data", "db.json");
+  // Vercel's filesystem is read-only except for /tmp
+  const base = process.env.VERCEL ? "/tmp" : path.join(process.cwd(), "data");
+  return path.join(base, "db.json");
 }
 
 async function loadDb(): Promise<DbFile> {
@@ -65,7 +67,8 @@ export async function saveMemory(
 }
 
 export function memoryUploadDir(memoryId: string) {
-  return path.join(process.cwd(), "data", "uploads", memoryId);
+  const base = process.env.VERCEL ? "/tmp" : path.join(process.cwd(), "data");
+  return path.join(base, "uploads", memoryId);
 }
 
 export async function getMemoryById(id: string): Promise<Memory | null> {
