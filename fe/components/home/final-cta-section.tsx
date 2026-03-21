@@ -52,9 +52,9 @@ export function FinalCtaSection() {
               transition={{ duration: 0.5, delay: 0.35 }}
               className="mt-4 text-base leading-7 text-foreground/75"
             >
-              Your MVP already has the foundations. This CTA makes the next step
-              obvious: capture a memory, generate a persona, and demo the
-              conversation flow.
+              Start with a single diary entry. Echoes will shape it into a
+              persona you can talk to — grounded in your words, your emotions,
+              your story.
             </motion.p>
 
             <motion.div

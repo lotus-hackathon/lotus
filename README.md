@@ -141,9 +141,9 @@ These are directional; prioritize based on trust, safety, and sponsor APIs (Open
 | Name | Role / notes |
 |------|----------------|
 | _Dinh Xuan Minh_ | _Frontend, Backend, AI_ |
-| _Vo Hoang Khanh_ |_Frontend, _Design_ |
+| _Vo Hoang Khanh_ |_Frontend, _Design_, _presenter_ |
 | _Huynh Ngoc Duy_ | _Frontend_, _Design_ |
-| _Nguyen Viet Quan_ | _Mascot_ |
+| _Nguyen Viet Quan_ | _Presenter_ |
 
 
 ---

@@ -63,9 +63,9 @@ export function UseCasesSection() {
                 More than storage. More than chat.
               </h2>
               <p className="mt-4 max-w-xl text-base leading-7 text-foreground/70">
-                The strongest version of your homepage is the one that explains
-                both the product and the feeling behind it. This section adds that
-                emotional layer.
+                Echoes doesn&rsquo;t just save your memories — it brings them to
+                life. Have real conversations with who you were, grounded in what
+                you actually lived through.
               </p>
 
               <motion.div

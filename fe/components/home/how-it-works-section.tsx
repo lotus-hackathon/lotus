@@ -71,11 +71,11 @@ export function HowItWorksSection() {
             How it works
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            A simple MVP with a powerful emotional payoff
+            Three steps to talk across time
           </h2>
           <p className="mt-4 text-base leading-7 text-foreground/70">
-            The experience should feel magical, but the flow must stay easy to
-            understand. These three steps explain your concept instantly.
+            Write what you remember. Let AI build a version of you at that age.
+            Then ask it anything — and hear the answer in your own voice.
           </p>
         </motion.div>
 

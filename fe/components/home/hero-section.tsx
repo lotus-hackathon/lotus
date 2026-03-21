@@ -119,14 +119,14 @@ export function HeroSection() {
             <div className="mb-5 flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs uppercase tracking-[0.22em] text-accent/80">
-                  MVP Preview
+                  See it in action
                 </p>
                 <h2 className="mt-1 text-lg font-semibold text-foreground">
                   Memory &rarr; Persona &rarr; Conversation
                 </h2>
               </div>
               <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-muted">
-                Live concept
+                Interactive
               </div>
             </div>
 
