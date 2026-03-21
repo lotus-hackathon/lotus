@@ -5,7 +5,15 @@ import { useSearchParams } from "next/navigation";
 import { ChatMessage } from "@/components/chat-message";
 import { ChatInput } from "@/components/chat-input";
 import { VoiceSelector } from "@/components/voice-selector";
+import { getSuggestedQuestions } from "@/data/demo-questions";
 import type { Message, Persona } from "@/types";
+
+interface EnrichedMessage extends Message {
+  speechText?: string;
+  confidence?: "high" | "medium" | "inferred";
+  basedOnMemories?: number[];
+  reasoningNote?: string;
+}
 
 function ChatPageInner() {
   const searchParams = useSearchParams();
@@ -15,12 +23,14 @@ function ChatPageInner() {
     return Number.isFinite(n) ? n : 22;
   })();
 
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<EnrichedMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [persona, setPersona] = useState<Persona | null>(null);
   const [personaError, setPersonaError] = useState<string | null>(null);
   const [voiceId, setVoiceId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const suggestedQuestions = getSuggestedQuestions(targetAge, 3);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +66,7 @@ function ChatPageInner() {
   async function handleSend(text: string) {
     if (!persona) return;
 
-    const userMessage: Message = {
+    const userMessage: EnrichedMessage = {
       role: "user",
       content: text,
       timestamp: new Date().toISOString(),
@@ -76,12 +86,17 @@ function ChatPageInner() {
     });
 
     const data = (await res.json().catch(() => ({}))) as {
+      displayText?: string;
+      speechText?: string;
+      confidence?: "high" | "medium" | "inferred";
+      basedOnMemories?: number[];
+      reasoningNote?: string;
       content?: string;
       error?: string;
     };
 
     if (!res.ok) {
-      const assistantMessage: Message = {
+      const assistantMessage: EnrichedMessage = {
         role: "assistant",
         content:
           data.error ??
@@ -93,10 +108,14 @@ function ChatPageInner() {
       return;
     }
 
-    const assistantMessage: Message = {
+    const assistantMessage: EnrichedMessage = {
       role: "assistant",
-      content: data.content ?? "",
+      content: data.displayText ?? data.content ?? "",
       timestamp: new Date().toISOString(),
+      speechText: data.speechText,
+      confidence: data.confidence,
+      basedOnMemories: data.basedOnMemories,
+      reasoningNote: data.reasoningNote,
     };
 
     setMessages([...nextThread, assistantMessage]);
@@ -119,7 +138,7 @@ function ChatPageInner() {
                 : personaError ?? "Loading…"}
             </p>
             <p className="mt-1 text-[11px] text-muted">
-              GPT-4o chat · ElevenLabs for Listen
+              GPT-4o chat · ElevenLabs for Listen · Confidence-grounded responses
             </p>
           </div>
           <VoiceSelector voiceId={voiceId} onVoiceIdChange={setVoiceId} />
@@ -134,14 +153,26 @@ function ChatPageInner() {
             </p>
           )}
           {messages.length === 0 && !personaError && (
-            <div className="py-16 text-center">
+            <div className="py-12 text-center">
               <p className="text-lg font-medium text-foreground/60">
                 Start a conversation with your past self
               </p>
               <p className="mt-2 text-sm text-muted">
-                Try asking: &ldquo;What are you most worried about right
-                now?&rdquo;
+                Try one of these questions:
               </p>
+              <div className="mt-4 flex flex-col items-center gap-2">
+                {suggestedQuestions.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    disabled={!persona || isLoading}
+                    onClick={() => handleSend(q)}
+                    className="rounded-full border border-border bg-surface px-4 py-2 text-sm text-foreground/70 transition-all hover:border-accent/30 hover:text-foreground disabled:opacity-40"
+                  >
+                    &ldquo;{q}&rdquo;
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {messages.map((msg, i) => (
@@ -149,12 +180,19 @@ function ChatPageInner() {
               key={`${msg.timestamp}-${i}`}
               message={msg}
               voiceId={voiceId}
+              speechText={msg.speechText}
+              confidence={msg.confidence}
+              basedOnMemories={msg.basedOnMemories}
+              reasoningNote={msg.reasoningNote}
             />
           ))}
           {isLoading && (
             <div className="flex justify-start">
               <div className="rounded-2xl rounded-bl-md border border-border bg-surface px-4 py-2.5 text-sm text-muted">
-                Thinking...
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+                  Reflecting...
+                </span>
               </div>
             </div>
           )}
