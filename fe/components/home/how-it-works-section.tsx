@@ -21,8 +21,8 @@ const steps = [
 
 export function HowItWorksSection() {
   return (
-    <section className="px-4 py-16 sm:px-6 lg:py-24">
-      <div className="mx-auto max-w-6xl">
+    <section className="section-lazy py-16 lg:py-24">
+      <div className="landing-shell">
         <div className="max-w-2xl">
           <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent/80">
             How it works
@@ -36,11 +36,11 @@ export function HowItWorksSection() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid gap-4 lg:grid-cols-3">
           {steps.map((step) => (
             <div
               key={step.number}
-              className="rounded-[28px] border border-white/10 bg-white/5 p-6 shadow-[0_12px_40px_rgba(0,0,0,0.18)]"
+              className="rounded-[28px] border border-white/10 bg-white/5 p-6 shadow-[0_8px_24px_rgba(0,0,0,0.14)]"
             >
               <div className="mb-6 flex items-center justify-between">
                 <span className="text-3xl font-semibold tracking-tight text-accent/90">

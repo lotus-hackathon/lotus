@@ -14,18 +14,15 @@ export function Nav() {
   const pathname = usePathname();
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/10 bg-background/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-sm font-semibold text-accent shadow-[0_0_30px_rgba(167,139,250,0.18)]">
-            E
-          </div>
-          <div className="flex flex-col leading-none">
-            <span className="text-base font-semibold tracking-tight text-foreground">
-              Echoes
-            </span>
-            <span className="text-[11px] text-muted">Talk across time</span>
-          </div>
+    <nav className="echoes-nav sticky top-0 z-50 border-b border-white/10">
+      <div className="landing-shell flex h-16 items-center justify-between">
+        <Link href="/" className="leading-none">
+          <span className="block text-lg font-semibold tracking-tight text-foreground sm:text-xl lg:text-[1.35rem]">
+            Echoes
+          </span>
+          <span className="mt-1 block text-xs text-muted sm:text-sm">
+            Talk across time
+          </span>
         </Link>
 
         <div className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1">
@@ -38,7 +35,7 @@ export function Nav() {
                 href={link.href}
                 className={`rounded-full px-4 py-2 text-sm transition-all ${
                   isActive
-                    ? "bg-accent text-background shadow-[0_0_24px_rgba(167,139,250,0.35)]"
+                    ? "bg-accent text-background shadow-[0_0_16px_rgba(167,139,250,0.18)]"
                     : "text-muted hover:text-foreground"
                 }`}
               >

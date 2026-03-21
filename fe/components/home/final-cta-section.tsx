@@ -2,10 +2,11 @@ import Link from "next/link";
 
 export function FinalCtaSection() {
   return (
-    <section className="px-4 pb-20 pt-8 sm:px-6 lg:pb-28">
-      <div className="mx-auto max-w-6xl">
-        <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[radial-gradient(circle_at_top,rgba(167,139,250,0.22),transparent_45%),linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.03))] p-8 sm:p-10 lg:p-12">
-          <div className="hero-orb -left-10 top-0 h-56 w-56 opacity-50" />
+    <section className="section-lazy pb-20 pt-8 lg:pb-28">
+      <div className="landing-shell">
+        <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[radial-gradient(circle_at_top,rgba(167,139,250,0.16),transparent_42%),linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.025))] p-8 sm:p-10 lg:p-12">
+          <div className="hero-orb -left-10 top-0 hidden lg:block h-48 w-48 opacity-40" />
+
           <div className="relative z-10 max-w-3xl">
             <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent/80">
               Start the experience
