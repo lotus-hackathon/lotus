@@ -1,7 +1,13 @@
 import type { Message } from "@/types";
 import { VoiceButton } from "@/components/voice-button";
 
-export function ChatMessage({ message }: { message: Message }) {
+export function ChatMessage({
+  message,
+  voiceId,
+}: {
+  message: Message;
+  voiceId?: string | null;
+}) {
   const isUser = message.role === "user";
 
   return (
@@ -16,7 +22,9 @@ export function ChatMessage({ message }: { message: Message }) {
         >
           {message.content}
         </div>
-        {!isUser && <VoiceButton text={message.content} />}
+        {!isUser && (
+          <VoiceButton text={message.content} voiceId={voiceId} />
+        )}
       </div>
     </div>
   );
