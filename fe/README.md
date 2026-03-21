@@ -1,5 +1,9 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+**Echoes** — see `PRD.md`. Personas and chat use **OpenAI GPT-4o**. Memories, generated personas, and chat turns persist under `data/db.json` (created on first API use from `data/seed-memories.ts`). Optional **video diary** clips (plus a parallel audio track for voice training) are stored under `data/uploads/{memoryId}/` and served from `/api/media/...`.
+
+Copy `.env.example` to `.env.local` and set `OPENAI_API_KEY`. For natural **Listen** playback on chat replies, add `ELEVENLABS_API_KEY` and either pick a voice in the chat header or set `ELEVENLABS_VOICE_ID` to a preset or [cloned voice ID](https://elevenlabs.io/docs/voices/pvc/create) from your ElevenLabs account.
+
 ## Getting Started
 
 First, run the development server:

@@ -23,7 +23,7 @@ Echoes turns passive memories into interactive, time-aware AI personas.
 |---|---|---|
 | Conversational brain | **OpenAI** (GPT-4o) | Persona chat, memory summarization, persona generation |
 | Voice synthesis | **ElevenLabs** | TTS for persona responses, voice cloning from recordings |
-| Data layer | **Supabase** | Auth, memory storage, persona profiles, pgvector for RAG |
+| Data layer | **Local JSON** (`data/db.json`) | Demo memories, personas, conversations (no hosted DB) |
 | Frontend | **Next.js + Tailwind** | App shell, UI |
 
 ## MVP Scope (Hackathon)
