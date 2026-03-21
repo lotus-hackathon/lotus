@@ -121,6 +121,46 @@ body {
     rgba(167, 139, 250, 0.06) 36%,
     rgba(167, 139, 250, 0) 74%
   );
+  animation: orb-float 8s ease-in-out infinite;
+}
+
+@keyframes orb-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-18px) scale(1.05); }
+}
+
+@keyframes orb-float-alt {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(14px) scale(0.96); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 12px rgba(167,139,250,0.15); }
+  50% { box-shadow: 0 0 28px rgba(167,139,250,0.35); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.animate-orb-float { animation: orb-float 8s ease-in-out infinite; }
+.animate-orb-float-alt { animation: orb-float-alt 10s ease-in-out infinite; }
+.animate-pulse-glow { animation: pulse-glow 4s ease-in-out infinite; }
+
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+
+.animate-gradient-shift {
+  background-size: 200% 200%;
+  animation: gradient-shift 6s ease infinite;
 }
 
 .glass-panel {
@@ -128,6 +168,12 @@ body {
   background:
     linear-gradient(180deg, rgba(16, 16, 22, 0.95), rgba(10, 10, 14, 0.98));
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(167, 139, 250, 0.18);
+  box-shadow: 0 8px 32px rgba(167, 139, 250, 0.08), 0 6px 18px rgba(0, 0, 0, 0.16);
 }
 
 .echoes-nav {
@@ -138,6 +184,31 @@ body {
 .section-lazy {
   content-visibility: auto;
   contain-intrinsic-size: 700px;
+}
+
+.step-card {
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.step-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(167, 139, 250, 0.2);
+  box-shadow: 0 12px 32px rgba(167, 139, 250, 0.08), 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.use-case-card {
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.use-case-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(167, 139, 250, 0.18);
+  box-shadow: 0 8px 24px rgba(167, 139, 250, 0.06), 0 4px 12px rgba(0,0,0,0.18);
+}
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(167,139,250,0.2) 30%, rgba(167,139,250,0.2) 70%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
