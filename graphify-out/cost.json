@@ -1,0 +1,15 @@
+{
+  "runs": [
+    {
+      "date": "2026-11-27T03:19:49.807131+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 54,
+      "token_usage_available": false,
+      "note": "AST has no LLM cost. Session-agent token usage unavailable; zero fields are placeholders."
+    }
+  ],
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "token_usage_available": false
+}
