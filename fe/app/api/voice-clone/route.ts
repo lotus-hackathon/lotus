@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { MAX_CLONE_FILES } from "@/components/media-upload-policy";
+import { UploadError, readUploadForm, readValidatedMedia, validateFields, validateMediaSizes } from "../_media/upload";
 
 const ELEVEN_API = "https://api.elevenlabs.io/v1";
 
@@ -17,39 +19,42 @@ export async function POST(request: Request) {
 
   let formData: FormData;
   try {
-    formData = await request.formData();
-  } catch {
-    return NextResponse.json({ error: "Invalid form data" }, { status: 400 });
+    formData = await readUploadForm(request);
+    validateFields(formData, ["name", "files"], ["files"]);
+  } catch (error) {
+    if (error instanceof UploadError) return NextResponse.json({ error: error.message }, { status: error.status });
+    return NextResponse.json({ error: "Could not read upload." }, { status: 400 });
   }
 
   const name = formData.get("name");
-  if (typeof name !== "string" || !name.trim()) {
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
     return NextResponse.json(
-      { error: "name is required" },
+      { error: "name is required and must be 100 characters or fewer" },
       { status: 400 }
     );
   }
 
-  const files = formData.getAll("files") as File[];
-  if (files.length === 0) {
+  const files = formData.getAll("files");
+  if (files.length === 0 || files.length > MAX_CLONE_FILES || !files.every((file): file is File => file instanceof File)) {
     return NextResponse.json(
-      { error: "At least one audio file is required" },
+      { error: `Upload 1–${MAX_CLONE_FILES} audio files.` },
       { status: 400 }
     );
-  }
-
-  // Proxy to ElevenLabs — forward files as-is
-  const elevenForm = new FormData();
-  elevenForm.append("name", name.trim());
-  for (const file of files) {
-    elevenForm.append("files", file);
   }
 
   try {
+    validateMediaSizes(files);
+    const elevenForm = new FormData();
+    elevenForm.append("name", name.trim());
+    for (const file of files) {
+      const { bytes, format, mime } = await readValidatedMedia(file, "clone");
+      elevenForm.append("files", new Blob([new Uint8Array(bytes)], { type: mime }), `sample-${elevenForm.getAll("files").length + 1}.${format}`);
+    }
     const res = await fetch(`${ELEVEN_API}/voices/add`, {
       method: "POST",
       headers: { "xi-api-key": key },
       body: elevenForm,
+      signal: AbortSignal.timeout(45_000),
     });
 
     type ElevenError = { detail?: string | { message?: string; status?: string } };
@@ -85,7 +90,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ voiceId: ok.voice_id, name: name.trim() });
   } catch (e) {
-    const message = e instanceof Error ? e.message : "Voice clone request failed";
-    return NextResponse.json({ error: message }, { status: 502 });
+    if (e instanceof UploadError) return NextResponse.json({ error: e.message }, { status: e.status });
+    return NextResponse.json({ error: "Voice clone request failed or timed out. Please try again." }, { status: 502 });
   }
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Memory } from "@/types";
+import { MAX_CLONE_FILES, MAX_MEDIA_FILE_BYTES, MAX_RECORDING_SECONDS, mediaSizeError } from "./media-upload-policy";
 
 interface VoiceClonerProps {
   onClose: () => void;
@@ -37,6 +38,11 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
 
   useEffect(() => {
     return () => {
+      if (mrRef.current) {
+        mrRef.current.onstop = null;
+        mrRef.current.ondataavailable = null;
+        if (mrRef.current.state === "recording") mrRef.current.stop();
+      }
       streamRef.current?.getTracks().forEach((t) => t.stop());
       if (timerRef.current) clearInterval(timerRef.current);
     };
@@ -61,7 +67,7 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
         if (cancelled) return;
         const withAudio = list.filter((m) => m.hasDiaryAudio);
         setDiaryList(withAudio);
-        setDiarySelected(new Set(withAudio.map((m) => m.id)));
+        setDiarySelected(new Set(withAudio.slice(0, MAX_CLONE_FILES).map((m) => m.id)));
       } catch {
         if (!cancelled) setDiaryList([]);
       }
@@ -72,6 +78,10 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
   }, [tab]);
 
   function toggleDiary(id: string) {
+    if (!diarySelected.has(id) && diarySelected.size >= MAX_CLONE_FILES) {
+      setErrorMsg(`Select at most ${MAX_CLONE_FILES} diary recordings.`);
+      return;
+    }
     setDiarySelected((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -90,19 +100,23 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
       const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
         ? "audio/webm;codecs=opus"
         : "audio/webm";
-      const mr = new MediaRecorder(stream, { mimeType });
+      const mr = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64_000 });
       mrRef.current = mr;
 
+      let recordedBytes = 0;
       mr.ondataavailable = (e) => {
         if (e.data.size > 0) chunksRef.current.push(e.data);
+        recordedBytes += e.data.size;
+        if (recordedBytes > MAX_MEDIA_FILE_BYTES && mr.state === "recording") mr.stop();
       };
       mr.onstop = () => {
         const blob = new Blob(chunksRef.current, {
           type: mimeType,
         });
-        setRecordedBlob(blob);
-        setRecordedSecs((s) => s);
-        setRecordState("recorded");
+        const sizeError = mediaSizeError([blob]);
+        setRecordedBlob(sizeError ? null : blob);
+        setRecordState(sizeError ? "idle" : "recorded");
+        if (sizeError) setErrorMsg(`${sizeError} Please record a shorter sample.`);
         streamRef.current?.getTracks().forEach((t) => t.stop());
         if (timerRef.current) clearInterval(timerRef.current);
       };
@@ -111,14 +125,20 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
       setRecordState("recording");
       setRecordedSecs(0);
       setRecordedBlob(null);
-      timerRef.current = setInterval(() => setRecordedSecs((s) => s + 1), 1000);
+      const startedAt = Date.now();
+      timerRef.current = setInterval(() => {
+        const seconds = Math.floor((Date.now() - startedAt) / 1000);
+        setRecordedSecs(seconds);
+        if (seconds >= MAX_RECORDING_SECONDS && mr.state === "recording") mr.stop();
+      }, 1000);
     } catch {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
       setErrorMsg("Microphone access denied — allow access and try again.");
     }
   }
 
   function stopRecording() {
-    mrRef.current?.stop();
+    if (mrRef.current?.state === "recording") mrRef.current.stop();
   }
 
   function resetRecording() {
@@ -128,13 +148,21 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
   }
 
   function addFiles(incoming: FileList | null) {
-    if (!incoming) return;
+    if (!incoming || incoming.length === 0) return;
     const valid = Array.from(incoming).filter((f) => f.type.startsWith("audio/"));
-    if (valid.length === 0) {
+    if (valid.length !== incoming.length) {
       setErrorMsg("Only audio files are accepted (mp3, wav, m4a, ogg, webm…).");
       return;
     }
-    setFiles((prev) => [...prev, ...valid]);
+    const next = [...files, ...valid];
+    if (next.length > MAX_CLONE_FILES) {
+      setErrorMsg(`Upload at most ${MAX_CLONE_FILES} audio files.`);
+      return;
+    }
+    const sizeError = mediaSizeError(next);
+    if (sizeError) { setErrorMsg(sizeError); return; }
+    setErrorMsg(null);
+    setFiles(next);
   }
 
   function removeFile(i: number) {
@@ -142,10 +170,11 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
   }
 
   async function handleClone() {
+    if (submitState === "uploading") return;
     setErrorMsg(null);
 
-    if (!cloneName.trim()) {
-      setErrorMsg("Give your voice clone a name.");
+    if (!cloneName.trim() || cloneName.trim().length > 100) {
+      setErrorMsg("Give your voice clone a name of 100 characters or fewer.");
       return;
     }
 
@@ -172,27 +201,34 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
     const fd = new FormData();
     fd.append("name", cloneName.trim());
 
-    if (tab === "upload") {
-      files.forEach((f) => fd.append("files", f));
-    } else if (tab === "record" && hasRec) {
-      fd.append("files", recordedBlob!, "recording.webm");
-    } else if (tab === "diaries") {
-      let appended = 0;
-      for (const id of diarySelected) {
-        const r = await fetch(`/api/media/${id}/audio`);
-        if (!r.ok) continue;
-        const blob = await r.blob();
-        fd.append("files", blob, `diary-${id}.webm`);
-        appended++;
-      }
-      if (appended === 0) {
-        setErrorMsg("Could not load diary audio files from the server.");
-        setSubmitState("error");
-        return;
-      }
-    }
-
     try {
+      if (tab === "upload") {
+        const sizeError = mediaSizeError(files);
+        if (files.length > MAX_CLONE_FILES || sizeError) throw new Error(sizeError ?? `Upload at most ${MAX_CLONE_FILES} files.`);
+        files.forEach((f) => fd.append("files", f));
+      } else if (tab === "record" && hasRec) {
+        fd.append("files", recordedBlob!, "recording.webm");
+      } else if (tab === "diaries") {
+        if (diarySelected.size > MAX_CLONE_FILES) throw new Error(`Select at most ${MAX_CLONE_FILES} diaries.`);
+        let appended = 0;
+        const samples: Blob[] = [];
+        for (const id of diarySelected) {
+          const r = await fetch(`/api/media/${id}/audio`);
+          if (!r.ok) throw new Error("Could not load a selected diary recording. Please try again.");
+          const blob = await r.blob();
+          samples.push(blob);
+          const sizeError = mediaSizeError(samples);
+          if (sizeError) throw new Error(sizeError);
+          fd.append("files", blob, `diary-${id}.webm`);
+          appended++;
+        }
+        if (appended === 0) {
+          setErrorMsg("Could not load diary audio files from the server.");
+          setSubmitState("error");
+          return;
+        }
+      }
+
       const res = await fetch("/api/voice-clone", { method: "POST", body: fd });
       const data = (await res.json().catch(() => ({}))) as {
         voiceId?: string;
@@ -206,12 +242,13 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
         return;
       }
 
-      const newId = data.voiceId!;
+      if (!data.voiceId) throw new Error("Voice service returned no voice ID. Please try again.");
+      const newId = data.voiceId;
       setClonedId(newId);
       setSubmitState("done");
       onCloned(newId, data.name ?? cloneName.trim());
-    } catch {
-      setErrorMsg("Network error — try again.");
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : "Network error — try again.");
       setSubmitState("error");
     }
   }
@@ -313,8 +350,8 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
                 </label>
               </p>
               <p className="mt-1 text-[11px] text-muted">
-                mp3, wav, m4a, ogg, webm · 1–5 min of clear natural speech
-                recommended per file
+                MP3, WAV, M4A, Ogg or WebM. Up to 3 files, 3 MiB each,
+                under 4 MiB combined. Clear speech works best.
               </p>
               <input
                 id="voice-file-upload"
@@ -414,7 +451,7 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
                   <MicIcon size={28} className="text-muted" />
                 </button>
                 <p className="max-w-[260px] text-center text-sm text-muted">
-                  Speak naturally for 1–5 minutes. Read a book passage, tell a
+                  Speak naturally for up to 60 seconds. Read a book passage, tell a
                   story — any clear speech works.
                 </p>
               </>
@@ -478,6 +515,7 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
           <input
             type="text"
             value={cloneName}
+            maxLength={100}
             onChange={(e) => setCloneName(e.target.value)}
             placeholder="Name this clone (e.g. My Voice, 22-year-old me)"
             className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none"

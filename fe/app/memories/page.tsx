@@ -40,7 +40,10 @@ export default function MemoriesPage() {
     if (payload.videoBlob) fd.append("video", payload.videoBlob, "diary.webm");
     if (payload.audioBlob) fd.append("audio", payload.audioBlob, "diary-audio.webm");
     const res = await fetch("/api/memories", { method: "POST", body: fd });
-    if (!res.ok) return false;
+    if (!res.ok) {
+      const data = await res.json().catch(() => null) as { error?: string } | null;
+      throw new Error(data?.error ?? (res.status === 413 ? "Upload too large. Use a shorter clip." : "Could not save memory. Please try again."));
+    }
     const saved = (await res.json()) as Memory;
     setMemories((prev) => [...prev, saved]);
     return true;
