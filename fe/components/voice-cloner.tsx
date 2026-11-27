@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Memory } from "@/types";
 import { MAX_CLONE_FILES, MAX_MEDIA_FILE_BYTES, MAX_RECORDING_SECONDS, mediaSizeError } from "./media-upload-policy";
 
@@ -35,6 +36,7 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -48,13 +50,38 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
     };
   }, []);
 
-  // Close on Escape
+  // Keep keyboard focus and scrolling inside the dialog while it is open.
   useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key !== "Tab") return;
+      const controls = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex="0"]'
+      ) ?? []).filter((element) => element.getClientRects().length > 0);
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (!first || !last) {
+        e.preventDefault();
+        return;
+      }
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || document.activeElement === dialogRef.current)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
   }, [onClose]);
 
   useEffect(() => {
@@ -262,8 +289,11 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
       (tab === "record" && recordedBlob !== null) ||
       (tab === "diaries" && diarySelected.size > 0));
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+  if (typeof document === "undefined") return null;
+
+  // A portal avoids the containing block/stacking context created by the chat header's blur.
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6">
       {/* backdrop */}
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -272,11 +302,18 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
       />
 
       {/* panel */}
-      <div className="relative flex w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-t-2xl border border-border bg-background p-6 shadow-2xl sm:rounded-2xl max-h-[92vh]">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="voice-cloner-title"
+        tabIndex={-1}
+        className="relative flex max-h-[92dvh] w-full max-w-lg flex-col gap-5 overflow-y-auto overscroll-contain rounded-t-2xl border border-border bg-background p-6 shadow-2xl outline-none sm:max-h-[calc(100dvh-3rem)] sm:rounded-2xl [&>*]:shrink-0"
+      >
         {/* header */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold">Clone your voice</h2>
+            <h2 id="voice-cloner-title" className="text-base font-semibold">Clone your voice</h2>
             <p className="mt-0.5 text-xs leading-snug text-muted">
               Upload audio, record here, or pull audio from your video diary
               memories — ElevenLabs builds a voice for Listen (clone requires a
@@ -574,7 +611,8 @@ export function VoiceCloner({ onClose, onCloned }: VoiceClonerProps) {
           </p>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
